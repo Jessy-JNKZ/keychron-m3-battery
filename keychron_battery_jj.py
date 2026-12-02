@@ -50,7 +50,7 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 import matplotlib.dates as mdates
 
-CURRENT_VERSION = "v1.5.0"
+CURRENT_VERSION = "v1.5.1"
 GITHUB_REPO = "Jessy-JNKZ/keychron-m3-battery"
 EXE_ASSET_NAME = "KeychronBatteryMonitor.exe"
 
@@ -413,6 +413,7 @@ class KeychronBatteryMonitor:
         self.last_update = self.t("in_progress")
         self.time_remaining_str = self.t("calculating")
         self.last_full_charge_time = self.load_last_full_charge()
+        self._initial_boot_sample_skipped = False
 
         self.startup_folder = os.path.join(os.getenv("APPDATA"), r"Microsoft\Windows\Start Menu\Programs\Startup")
         self.shortcut_path = os.path.join(self.startup_folder, "KeychronBatteryMonitor.lnk")
@@ -424,7 +425,7 @@ class KeychronBatteryMonitor:
             self.is_connected = True
             self.last_update = datetime.now().strftime("%H:%M:%S")
             self.check_full_charge(level, charging)
-            self.record_history(level, charging)
+            self._initial_boot_sample_skipped = True
             self.update_time_remaining()
             initial_icon = create_battery_icon(level, charging, is_connected=True, config=self.config)
         else:
@@ -576,7 +577,7 @@ class KeychronBatteryMonitor:
             except Exception:
                 pass
 
-        write_debug_log(f"Début mise à jour EXE. APP_EXEC_PATH={APP_EXEC_PATH}, INSTALL_DIR={INSTALL_DIR}")
+        write_debug_log(f"Debut mise a jour EXE. APP_EXEC_PATH={APP_EXEC_PATH}, INSTALL_DIR={INSTALL_DIR}")
 
         def run_progress():
             root = tk.Tk()
@@ -600,7 +601,7 @@ class KeychronBatteryMonitor:
 
             def download_task():
                 try:
-                    write_debug_log(f"Téléchargement depuis {download_url}")
+                    write_debug_log(f"Telechargement depuis {download_url}")
                     req = urllib.request.Request(download_url, headers={"User-Agent": "KeychronBatteryMonitor-App"})
                     with urllib.request.urlopen(req, timeout=30) as response:
                         total_size = int(response.headers.get("Content-Length", 0))
@@ -619,14 +620,14 @@ class KeychronBatteryMonitor:
                                     percent = int((downloaded / total_size) * 100)
                                     root.after(0, lambda p=percent: progress.configure(value=p))
 
-                    write_debug_log(f"Téléchargement terminé ({downloaded} octets) -> {temp_exe}")
+                    write_debug_log(f"Telechargement termine ({downloaded} octets) -> {temp_exe}")
                     if downloaded < 1024 * 100:
-                        raise RuntimeError("Fichier téléchargé incomplet ou invalide.")
+                        raise RuntimeError("Fichier telecharge incomplet ou invalide.")
 
                     with open(temp_exe, "rb") as tf:
                         header = tf.read(2)
                     if header != b"MZ":
-                        raise RuntimeError("Le fichier téléchargé n'est pas un exécutable Windows (.exe) valide.")
+                        raise RuntimeError("Le fichier telecharge n'est pas un executable Windows (.exe) valide.")
 
                     root.after(0, lambda: lbl_status.configure(text=self.t("installing")))
                     time.sleep(0.5)
@@ -635,30 +636,47 @@ class KeychronBatteryMonitor:
                     if IS_FROZEN:
                         current_pid = os.getpid()
                         updater_bat = os.path.join(DATA_DIR, "apply_exe_update.bat")
+                        src_raw = temp_exe.replace('"', "")
+                        dst_raw = APP_EXEC_PATH.replace('"', "")
+                        log_raw = DEBUG_LOG_PATH.replace('"', "")
+                        dir_raw = INSTALL_DIR.replace('"', "")
+
                         bat_content = (
                             "@echo off\r\n"
                             "setlocal\r\n"
                             f"set PID={current_pid}\r\n"
-                            f'set SRC="{temp_exe}"\r\n'
-                            f'set DST="{APP_EXEC_PATH}"\r\n'
+                            f"set SRC={src_raw}\r\n"
+                            f"set DST={dst_raw}\r\n"
+                            f"set LOG={log_raw}\r\n"
+                            f'echo Attente fermeture PID %PID% >> "%LOG%"\r\n'
                             ":wait_loop\r\n"
                             'tasklist /FI "PID eq %PID%" 2>NUL | find "%PID%" >NUL\r\n'
                             "if not errorlevel 1 (\r\n"
                             "    timeout /t 1 /nobreak >NUL\r\n"
                             "    goto wait_loop\r\n"
                             ")\r\n"
-                            "timeout /t 1 /nobreak >NUL\r\n"
-                            'copy /y "%SRC%" "%DST%" >NUL 2>&1\r\n'
+                            "timeout /t 2 /nobreak >NUL\r\n"
+                            'copy /y "%SRC%" "%DST%" >> "%LOG%" 2>&1\r\n'
                             "if errorlevel 1 (\r\n"
-                            '    powershell -NoProfile -Command "Start-Process cmd.exe -ArgumentList \'/c copy /y \\"%SRC%\\" \\"%DST%\\"\' -Verb RunAs -Wait -WindowStyle Hidden"\r\n'
+                            '    echo Copie directe refusee, demande elevation UAC... >> "%LOG%"\r\n'
+                            '    powershell -NoProfile -Command "$p = Start-Process -FilePath \'cmd.exe\' -ArgumentList \'/c copy /y \\"%SRC%\\" \\"%DST%\\"\' -Verb RunAs -WindowStyle Hidden -PassThru -Wait; exit $p.ExitCode" >> "%LOG%" 2>&1\r\n'
                             ")\r\n"
-                            'if exist "%SRC%" del /f /q "%SRC%" >NUL 2>&1\r\n'
-                            f'start "" /d "{INSTALL_DIR}" "%DST%"\r\n'
+                            'fc /b "%SRC%" "%DST%" >NUL 2>&1\r\n'
+                            "if errorlevel 1 (\r\n"
+                            '    echo ECHEC: le fichier cible na pas ete mis a jour. >> "%LOG%"\r\n'
+                            f'    start "" /d "{dir_raw}" "%DST%"\r\n'
+                            "    goto cleanup\r\n"
+                            ")\r\n"
+                            'echo Mise a jour OK, redemarrage de l application... >> "%LOG%"\r\n'
+                            'del /f /q "%SRC%" >NUL 2>&1\r\n'
+                            f'start "" /d "{dir_raw}" "%DST%"\r\n'
+                            ":cleanup\r\n"
                             'del /f /q "%~f0" >NUL 2>&1\r\n'
                         )
                         with open(updater_bat, "w", encoding="utf-8") as bf:
                             bf.write(bat_content)
 
+                        write_debug_log(f"Lancement batch : {updater_bat}")
                         subprocess.Popen(
                             ["cmd.exe", "/c", updater_bat],
                             cwd=DATA_DIR,
@@ -1218,6 +1236,10 @@ class KeychronBatteryMonitor:
             pass
 
     def record_history(self, level, is_charging):
+        if not self._initial_boot_sample_skipped:
+            self._initial_boot_sample_skipped = True
+            return
+
         history = []
         if os.path.exists(HISTORY_PATH):
             try:
@@ -1228,17 +1250,12 @@ class KeychronBatteryMonitor:
 
         now = time.time()
 
+        # Supprime uniquement un pic isolé précédent si la valeur actuelle revient à la normale
         if len(history) >= 2:
             dt_prev = history[-1]["time"] - history[-2]["time"]
             jump_prev = abs(history[-1]["level"] - history[-2]["level"])
             if dt_prev < 600 and jump_prev > 15 and abs(level - history[-2]["level"]) <= 5:
                 history.pop()
-
-        if history:
-            dt = now - history[-1]["time"]
-            jump = abs(level - history[-1]["level"])
-            if dt < 600 and jump > 15:
-                return
 
         if (
             len(history) >= 2
