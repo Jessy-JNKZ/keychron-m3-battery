@@ -6,14 +6,12 @@
 
 **Utilitaire Windows léger de télémétrie et suivi de batterie dans la zone de notification pour la souris sans fil Keychron M3.**
 
-[![Release](https://img.shields.io/github/v/release/Jessy-JNKZ/keychron-m3-battery?color=00E676&label=Release&style=for-the-badge)](https://github.com/Jessy-JNKZ/keychron-m3-battery/releases/latest)
-[![Plateforme](https://img.shields.io/badge/Plateforme-Windows%2010%20%2F%2011-29B6F6?style=for-the-badge&logo=windows)](https://github.com/Jessy-JNKZ/keychron-m3-battery)
-[![Python](https://img.shields.io/badge/Développé%20avec-Python%203.11+-FF9800?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Licence](https://img.shields.io/github/license/Jessy-JNKZ/keychron-m3-battery?color=71717A&style=for-the-badge)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/Jessy-JNKZ/keychron-m3-battery?style=for-the-badge&color=00E676&labelColor=11151C&label=Release)](https://github.com/Jessy-JNKZ/keychron-m3-battery/releases/latest)
+[![Plateforme](https://img.shields.io/badge/Plateforme-Windows%2010%20%2F%2011-29B6F6?style=for-the-badge&labelColor=11151C&logo=windows&logoColor=white)](https://github.com/Jessy-JNKZ/keychron-m3-battery)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-FF9800?style=for-the-badge&labelColor=11151C&logo=python&logoColor=white)](https://www.python.org/)
+[![Licence](https://img.shields.io/github/license/Jessy-JNKZ/keychron-m3-battery?style=for-the-badge&color=A820FF&labelColor=11151C&label=Licence)](LICENSE)
 
-[🌐 English](README.md) | 🇫🇷 **Français**
-
-[Télécharger la dernière version](https://github.com/Jessy-JNKZ/keychron-m3-battery/releases/latest) • [Fonctionnalités](#-fonctionnalités) • [Aperçus](#-aperçus) • [Installation](#-installation) • [Compiler depuis les sources](#-compiler-depuis-les-sources)
+[🇬🇧 English](README.md) • 🇫🇷 **Français** • [📥 Télécharger (.exe)](https://github.com/Jessy-JNKZ/keychron-m3-battery/releases/latest)
 
 </div>
 

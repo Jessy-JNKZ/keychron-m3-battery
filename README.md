@@ -6,14 +6,12 @@
 
 **Lightweight Windows system-tray telemetry & battery dashboard for the Keychron M3 wireless mouse.**
 
-[![Release](https://img.shields.io/github/v/release/Jessy-JNKZ/keychron-m3-battery?color=00E676&label=Release&style=for-the-badge)](https://github.com/Jessy-JNKZ/keychron-m3-battery/releases/latest)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-29B6F6?style=for-the-badge&logo=windows)](https://github.com/Jessy-JNKZ/keychron-m3-battery)
-[![Python](https://img.shields.io/badge/Built%20with-Python%203.11+-FF9800?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![License](https://img.shields.io/github/license/Jessy-JNKZ/keychron-m3-battery?color=71717A&style=for-the-badge)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/Jessy-JNKZ/keychron-m3-battery?style=for-the-badge&color=00E676&labelColor=11151C&label=Release)](https://github.com/Jessy-JNKZ/keychron-m3-battery/releases/latest)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-29B6F6?style=for-the-badge&labelColor=11151C&logo=windows&logoColor=white)](https://github.com/Jessy-JNKZ/keychron-m3-battery)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-FF9800?style=for-the-badge&labelColor=11151C&logo=python&logoColor=white)](https://www.python.org/)
+[![License](https://img.shields.io/github/license/Jessy-JNKZ/keychron-m3-battery?style=for-the-badge&color=A820FF&labelColor=11151C)](LICENSE)
 
-🌐 **English** | [🇫🇷 Français](README.fr.md)
-
-[Download Latest Release](https://github.com/Jessy-JNKZ/keychron-m3-battery/releases/latest) • [Features](#-features) • [Screenshots](#-screenshots) • [Installation](#-installation) • [Build from Source](#-build-from-source)
+🇬🇧 **English** • [🇫🇷 Français](README.fr.md) • [📥 Download (.exe)](https://github.com/Jessy-JNKZ/keychron-m3-battery/releases/latest)
 
 </div>
 
